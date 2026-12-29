@@ -1,0 +1,44 @@
+# Idealized case of the paper: flat terrain, dx = 10 m, GR2 grass, uniform 20-ft wind 4.47 m/s,
+# point ignition of one cell (fire.ignition_radius = 0), 6 h. Standalone lsfire_amr.
+# Run: srun -n <ranks> lsfire_amr inputs_10m   (fuel_models.csv from data/ in the run directory)
+amr.max_level = 0
+amr.n_cell = 810 720 1
+amr.blocking_factor = 1
+amr.max_grid_size = 64
+geometry.prob_lo = -1500.0 -1800.0 0.0
+geometry.prob_hi = 6600.0 5400.0 1.0
+geometry.is_periodic = 0 0 0
+geometry.coord_sys = 0
+
+time.t_final = 21600.0                    # 6 h
+time.output_interval = 3600.0             # hourly, plotfiles fire_amr_0 .. fire_amr_6
+time.dt = 30.0                            # outer step; the engine sub-steps internally at the level-set CFL limit
+time.max_step = 100000000
+output.output_dir = output
+
+fire.wind_source = constant
+fire.cfl = 0.4
+fire.band_thickness = 5
+fire.fuel_model_source = uniform
+fire.uniform_fuel_id = 102                # GR2
+fire.fuel_database_path = fuel_models.csv
+fire.constant_wind_u = 4.472080173235417   # m/s at wind_height = the GR2 20-ft height (midflame 3.6224 mph)
+fire.constant_wind_v = 0.0
+fire.wind_height = 6.4008
+fire.wind_data_scale_factor = 1.0
+
+# Fuel moisture: dead classes (initial values of the time-lag model, RAWS 10-h fuel sticks), live
+fire.fuel_moisture_1hr = 0.03
+fire.fuel_moisture_10hr = 0.03
+fire.fuel_moisture_100hr = 0.03
+fire.fuel_moisture_live_herb = 0.30
+fire.fuel_moisture_live_woody = 0.60
+fire.uniform_slope_x = 0.0
+fire.uniform_slope_y = 0.0
+fire.ignition_type = point
+
+# Point ignition at the reported origin (WFIGS) 44.800175 N, 120.939598 W
+fire.ignition_x = 500.0
+fire.ignition_y = 1500.0
+fire.ignition_radius = 0
+fire.ignition_time = 0.0

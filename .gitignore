@@ -1,0 +1,34 @@
+# Build directories
+build_amr/
+build_mpi/
+build/
+
+# Compiled artifacts
+*.a
+*.so
+*.o
+
+# CMake generated
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# Simulation output data
+examples/*/output*/
+examples/*/fire_*/
+examples/*/plt*/
+examples/*/chk*/
+
+# Hidden symlinks / scratch
+._*
+
+# Editor / IDE
+.vscode/
+*.swp
+*~
+
+# Python
+__pycache__/
+*.pyc
+*.ipynb

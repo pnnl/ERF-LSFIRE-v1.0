@@ -1,0 +1,22 @@
+# The LSFIRE fire engine directory, for GNU make. ERF reads this file when
+# FIRE_HOME lists this directory (USE_FIRE = TRUE); FIRE_ENGINE_DIR is the
+# directory, already on VPATH and the include path.
+#
+# The LSFIRE core (include/ and src/ two levels up, at the top of the LSFIRE
+# repository) is compiled with ERF's own AMReX; there is no separate LSFIRE library.
+CEXE_sources += ERF_FireLSFIRE.cpp
+CEXE_sources += ERF_FireReadFuel.cpp
+CEXE_sources += ERF_FireReadIgnition.cpp
+CEXE_headers += ERF_FireLSFIRE.H
+CEXE_headers += ERF_FireProlong.H
+
+LSFIRE_SRC := $(FIRE_ENGINE_DIR)/../../src
+CEXE_sources += CoreEngine.cpp BarrierSet.cpp ArrivalReplay.cpp LsfireAmrCore.cpp FireHierarchy.cpp
+CEXE_sources += SurfaceFuel.cpp SurfaceSpread.cpp WindAdjustment.cpp EllipticalSpread.cpp
+CEXE_sources += FuelMoisture.cpp HeatRelease.cpp Barriers.cpp
+CEXE_sources += LevelSetBand.cpp LevelSetAdvect.cpp
+CEXE_sources += LSFIRE_API.cpp
+
+VPATH_LOCATIONS   += $(LSFIRE_SRC)/Core $(LSFIRE_SRC)/Physics $(LSFIRE_SRC)/Numerics
+VPATH_LOCATIONS   += $(LSFIRE_SRC)/API
+INCLUDE_LOCATIONS += $(FIRE_ENGINE_DIR)/../../include $(LSFIRE_SRC)

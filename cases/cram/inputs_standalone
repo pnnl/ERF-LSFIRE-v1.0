@@ -1,0 +1,63 @@
+# Cram Fire, standalone LSFIRE (lsfire_amr) on the 50 m fire grid of the coupled runs, driven by the
+# hourly 10 m wind, temperature and relative humidity of the met_em files of the coupled domain (linear in time).
+# Ignition: point ignition at the reported origin at t = 12720 s.
+# Run: srun -n 20 lsfire_amr inputs_standalone   (case_data/ and fuel_models.csv in the run directory; see ../README.md)
+
+amr.max_level = 0
+amr.n_cell = 1600 1600 1
+amr.blocking_factor = 1
+amr.max_grid_size = 32
+geometry.prob_lo = 0.0 0.0 0.0
+geometry.prob_hi = 80000.0 80000.0 1.0
+geometry.is_periodic = 0 0 0
+geometry.coord_sys = 0
+
+metgrid.file_pattern = case_data/cram/met_em/met_em.d01.%Y-%m-%d_%H:00:00.nc
+metgrid.start_time = "2025-07-13 21:00:00"
+metgrid.interp_method = linear
+metgrid.wind_height = 10
+
+time.t_final = 399600.0
+time.dt = 30
+time.output_interval = 3600
+time.max_step = 100000000
+output.output_dir = output
+
+fire.wind_source = metgrid
+fire.wind_data_scale_factor = 1
+fire.cfl = 0.4
+fire.band_thickness = 5
+fire.terrain_scale_factor = 1.0
+fire.fuel_model_source = landfire
+fire.nc_fuel_file = case_data/cram/fuel_cram_1600x1600.nc
+fire.fuel_database_path = fuel_models.csv
+
+# Fuel moisture: dead classes (initial values of the time-lag model, RAWS 10-h fuel sticks), live
+fire.fuel_moisture_1hr = 0.04
+fire.fuel_moisture_10hr = 0.05
+fire.fuel_moisture_100hr = 0.07
+fire.fuel_moisture_live_herb = 0.5
+fire.fuel_moisture_live_woody = 0.8
+fire.ignition_type = point
+
+# Point ignition at the reported origin (WFIGS) 44.800175 N, 120.939598 W
+fire.ignition_x = 34275.0
+fire.ignition_y = 49025.0
+fire.ignition_time = 12720.0
+
+# Heat release (partition): burnout weight of fuel model 91 (urban)
+fire.heat_release.weight_ids = 91
+fire.heat_release.weight_values = 3600
+
+# Fire barriers (completed control lines), active from the start, always hold
+fire.barrier.enable = true
+fire.barrier.file = case_data/cram/barriers_cram_1600x1600.nc
+fire.barrier.seed = 1
+fire.barrier.hold_probability = 1 1 1 1 1 1 1 1
+
+metgrid.interval_seconds = 3600
+metgrid.read_wind_height = false
+
+# Dead fuel moisture: time-lag model forced by the near-surface temperature and relative humidity
+fire.moisture.model = timelag
+fire.moisture.initial = equilibrium

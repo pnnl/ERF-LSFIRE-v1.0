@@ -1,0 +1,157 @@
+# Palisades Fire, ERF + LSFIRE, one-way coupling: the fire sees the ERF wind, no feedback.
+# ERF level 0: 60 x 60 x 44 cells at 1 km, initial and boundary data from real.exe (case_data/palisades/wrf/);
+# fire grid 50 m (erf.fire.grid_ratio = 20).
+# Ignition: replay of the arrival-time field fire.arrival.file until 4 h (spin-up), then free spread.
+# Run from the run directory with namelist.erf and NoahmpTable.TBL (Noah-MP) and case_data/ (see ../README.md):
+#   srun -n 9 erf_exec inputs_oneway
+erf.prob_name = "WPS"
+
+geometry.prob_extent = 60000.0 60000.0 14770.1
+amr.n_cell = 60 60 44
+geometry.is_periodic = 0 0 0
+# Fixed boxes of 20 x 20 cells (divisible by erf.fire.grid_ratio), no z split: 9 boxes, use <= 9 ranks
+amr.max_grid_size_x = 20
+amr.max_grid_size_y = 20
+amr.max_grid_size_z = 44
+amr.blocking_factor = 1
+amr.refine_grid_layout = 0
+amr.max_level = 0
+
+xlo.type = "Outflow"
+xhi.type = "Outflow"
+ylo.type = "Outflow"
+yhi.type = "Outflow"
+zlo.type = "surface_layer"
+zhi.type = "SlipWall"
+erf.most.z0 = 0.5
+erf.most.zref = 10.0
+erf.most.pblh_calc = YSU
+
+# VERTICAL GRID (BTF, no smoothing): the real.exe levels (hybrid_opt 0, auto_levels_opt 2, e_vert 45)
+erf.terrain_type = StaticFittedMesh
+erf.terrain_smoothing = 0
+erf.avg_grid_faces_to_nodes = true
+erf.rebalance_wrf_input = true
+
+erf.fixed_dt = 5
+erf.fixed_dt_cfl_limit = false
+erf.substepping_diag = true
+
+# DYNAMICS / PHYSICS
+erf.use_gravity = true
+erf.use_coriolis = true
+erf.variable_coriolis = true
+erf.moisture_model = "Morrison"
+erf.molec_diff_type = "None"
+erf.les_type = "Smagorinsky2D"
+erf.Cs = 0.1
+erf.smag2d_slope_limiter = true
+erf.pbl_type = "YSUNew"
+erf.implicit_before_substep = true
+erf.implicit_thermal_diffusion = true
+erf.implicit_moisture_diffusion = true
+erf.implicit_momentum_diffusion = true
+erf.vert_implicit_fac = 1. 1. 0.
+
+# W RAYLEIGH DAMPING over the top 5 km
+erf.rayleigh_damp_W = true
+erf.rayleigh_damping_type = FastImplicit
+erf.rayleigh_zdamp = 5000.0
+erf.rayleigh_dampcoef = 0.2
+
+# RADIATION (RRTMGP, every 60 steps = 300 s)
+erf.radiation_model = "RRTMGP"
+erf.rad_freq_in_steps = 60
+erf.rad_do_subcol_sampling = false
+erf.rad_write_fluxes = false
+erf.rad_t_sfc = 290.0
+erf.co2vmr = 4.250e-04
+erf.o3vmr = 3.0e-8
+erf.n2ovmr = 3.2e-7
+erf.covmr = 1.5e-7
+erf.ch4vmr = 1.8e-6
+erf.o2vmr = 0.209
+erf.n2vmr = 0.7906
+erf.rrtmgp_file_path = "case_data/RRTMGP"
+erf.rrtmgp_coeffs_sw = rrtmgp-data-sw-g224-2018-12-04.nc
+erf.rrtmgp_coeffs_lw = rrtmgp-data-lw-g256-2018-12-04.nc
+erf.rrtmgp_cloud_optics_sw = rrtmgp-cloud-optics-coeffs-sw.nc
+erf.rrtmgp_cloud_optics_lw = rrtmgp-cloud-optics-coeffs-lw.nc
+
+# LAND: Noah-MP (namelist.erf + NoahmpTable.TBL in the working directory; land state from wrfinput_d01)
+erf.land_surface_model = "NOAHMP"
+
+erf.init_type = "WRFInput"
+erf.nc_init_file_0 = "case_data/palisades/wrf/wrfinput_d01"
+erf.nc_bdy_file = "case_data/palisades/wrf/wrfbdy_d01"
+erf.nc_low_file = "case_data/palisades/wrf/wrflowinp_d01"
+erf.use_real_bcs = true
+erf.real_width = 5
+erf.use_wrf_bdy_density = true
+erf.bdy_nudge_factor = 10.0
+
+fabarray.mfiter_tile_size = 1024 1024 1024
+
+erf.v = 1
+amr.v = 1
+erf.sum_interval = -1
+erf.file_name_digits = 7
+erf.plot_file_1 = plt
+erf.plot_per_1 = 900
+erf.plot_vars_1 = x_velocity y_velocity z_velocity theta temp qv qc pressure z_phys
+erf.plot2d_file_1 = plt2d
+erf.plot2d_per_1 = 900
+erf.plot2d_vars_1 = u_east_10m v_north_10m u_10m v_10m temperature_2m water_vapor_mixing_ratio_2m surf_pres pblh u_star Olen z0 t_surf sensible_heat_flux latent_heat_flux precip_total_accum lat_m lon_m z_surf landmask
+
+erf.fire.enable = 1
+erf.fire.engine = lsfire
+erf.fire.grid_ratio = 20                  # fire grid 50 m, 1200 x 1200 cells
+fire.mode = "atmospheric"                 # ERF k = 0 wind
+fire.subcycle_interval = 1
+fire.verbosity = 0
+fire.cfl = 0.4
+fire.band_thickness = 5
+fire.terrain_scale_factor = 1.0
+fire.wind_data_scale_factor = 1
+
+fire.fuel_model_source = "landfire"
+fire.nc_fuel_file = "case_data/palisades/fuel_palisades_1200x1200_scar2024_99.nc"   # 2024 scars = 99
+fire.fuel_database_path = "fuel_models.csv"
+
+# Fuel moisture: dead classes (initial values of the time-lag model, RAWS 10-h fuel sticks), live
+fire.fuel_moisture_1hr = 0.04
+fire.fuel_moisture_10hr = 0.05
+fire.fuel_moisture_100hr = 0.07
+fire.fuel_moisture_live_herb = 0.3
+fire.fuel_moisture_live_woody = 0.6
+
+fire.ignition_type = arrival
+fire.arrival.file = case_data/palisades/arrival_palisades_1200x1200_spinup3h.nc
+fire.arrival.replay_end = 14400.0         # t0 = FEDS 12:00 UTC perimeter; replay from the origin at 3600 s
+fire.ignition_time = 14400.0
+
+# Heat release (partition): burnout weight of fuel model 91 (urban)
+fire.heat_release.weight_ids = 91
+fire.heat_release.weight_values = 3600
+
+# Fire barriers (NIFC lines), active from the start, always hold
+fire.barrier.enable = true
+fire.barrier.file = case_data/palisades/barriers_palisades_1200x1200_patched_v2.nc
+fire.barrier.seed = 1
+fire.barrier.hold_probability = 1 1 1 1 1 1 1 1
+
+# Fire-grid plotfiles every 3600 s (*_mean = means over the interval since the previous fire plotfile)
+erf.fire.plot_file = fire_plt
+erf.fire.plot_per = 3600
+fire.fire_plot_vars_1 = x_velocity y_velocity fire_phi fire_ignition_time fire_fuel_frac fire_heat_flux_mean fire_moisture_flux_mean
+
+# ------ RUN CONTROL ------
+max_step = 72000
+
+# Coupling
+erf.fire.coupling_type = passive
+
+# Dead fuel moisture: time-lag model forced by the near-surface temperature and relative humidity
+fire.moisture.model = timelag
+fire.moisture.initial = equilibrium
+fire.ignition_radius = 0.0
