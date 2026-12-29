@@ -81,6 +81,24 @@ is the module environment used on NERSC Perlmutter. GNU make builds are describe
 | AMReX (standalone runs) | `26.09-136-g53fb957f5e13` |
 | Compiler, MPI, NetCDF | GCC 13.2, Cray MPICH 8.1.30, Cray NetCDF-HDF5parallel 4.9.0.13 (Perlmutter, CPU nodes) |
 
+### ERF version
+
+The coupled simulations of the paper used ERF (Energy Research and Forecasting,
+https://github.com/erf-model/ERF) at commit `ab8ffb70fa13f690a9437f1efdd1529c878c6024`
+(development branch, 2026-12-02), with its submodules: AMReX `26.11-121-g7675fea269`, Noah-MP
+`fbaa38f`, RRTMGP `71693e7` and Kokkos 5.1.0 (`3ec81ab`). ERF is used unmodified; the coupling is
+entirely in `erf_engine/`. To obtain this version:
+
+```
+git clone https://github.com/erf-model/ERF.git
+cd ERF
+git checkout ab8ffb70fa13f690a9437f1efdd1529c878c6024
+git submodule update --init --recursive
+```
+
+This ERF source tree with its submodules, and the AMReX version of the standalone runs, are also
+archived together with this version of LSFIRE at https://doi.org/10.5281/zenodo.25261167.
+
 ## Running
 
 ```
@@ -158,7 +176,9 @@ Fire model (both drivers):
 
 ## License
 
-BSD 3-Clause License, Copyright (c) 2026, Battelle Memorial Institute, operator of Pacific Northwest
-National Laboratory, and the Rector and Visitors of the University of Virginia. See `LICENSE`. ERF and
-AMReX are distributed under their own licenses; the archived release of this version includes the
-ERF and AMReX sources used for the paper, each with its own license file.
+BSD 2-Clause License, Copyright Battelle Memorial Institute 2026 (Pacific Northwest National
+Laboratory, operated by Battelle for the U.S. Department of Energy under Contract
+DE-AC05-76RL01830). See `LICENSE` for the license and disclaimer. The license covers the files of
+this repository. ERF and AMReX are not part of LSFIRE and are distributed under their own licenses;
+the archived release (https://doi.org/10.5281/zenodo.25261167) includes the ERF and AMReX sources
+used for the paper, each with its own license file.
